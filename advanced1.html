@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FSA | Next-Gen Education Platform</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap"
+        rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        brand: {
+                            navy: '#0f172a',
+                            blue: '#3b82f6',
+                            gold: '#fbbf24',
+                            accent: '#6366f1',
+                            light: '#f8fafc'
+                        }
+                    },
+                    backgroundImage: {
+                        'hero-pattern': "url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80')",
+                        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base Animations & Utilities */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes pulse-soft {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .animate-pulse-soft {
+            animation: pulse-soft 2s infinite;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        /* Page Transition Styles */
+        .page-section {
+            display: none;
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        .page-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Chat Widget */
+        .chat-widget {
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            transform-origin: bottom right;
+        }
+
+        .chat-widget.closed {
+            opacity: 0;
+            transform: scale(0.9) translateY(20px);
+            pointer-events: none;
+        }
+
+        /* Loading Dots */
+        .loading-dots:after {
+            content: '.';
+            animation: dots 1.5s steps(5, end) infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60% { content: '...'; }
+            80%, 100% { content: ''; }
+        }
+
+        /* Print Styles */
+        @media print {
+            body * { visibility: hidden; }
+            #id-card-preview, #id-card-preview * { visibility: visible; }
+            #id-card-preview {
+                position: absolute; left: 0; top: 0; transform: scale(1); margin: 0;
+            }
+        }
+
+        /* Gallery Hover */
+        .gallery-item { overflow: hidden; }
+        .gallery-item img { transition: transform 0.5s ease; }
+        .gallery-item:hover img { transform: scale(1.1); }
+        .gallery-overlay {
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .gallery-item:hover .gallery-overlay { opacity: 1; }
+    </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 antialiased overflow-x-hidden selection:bg-brand-blue selection:text-white">
+
+    <!-- Navigation -->
+    <!-- FIX: Keep z-50 here -->
+    <nav class="fixed w-full z-50 transition-all duration-300 top-0" id="navbar">
+        <div class="glass-panel shadow-sm border-b border-white/40">
+            <div class="container mx-auto px-4 lg:px-8 py-3 flex justify-between items-center">
+                <!-- Logo -->
+                <a href="#" onclick="switchPage('home')" class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-gradient-to-tr from-brand-blue to-brand-accent rounded-xl flex items-center justify-center text-white text-xl shadow-lg shadow-blue-500/30">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-slate-900 tracking-tight leading-none">FSA<span class="text-brand-blue">.</span></h1>
+                        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Future Scholars</p>
+                    </div>
+                </a>
+
+                <!-- Desktop Menu -->
+                <div class="hidden lg:flex items-center gap-1 bg-white/50 p-1.5 rounded-full border border-white/50 backdrop-blur-md shadow-sm">
+                    <button onclick="switchPage('home')" class="nav-btn px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 hover:bg-white hover:shadow-sm text-slate-600 hover:text-brand-blue active-nav" data-target="home">Home</button>
+                    <button onclick="switchPage('academics')" class="nav-btn px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 hover:bg-white hover:shadow-sm text-slate-600 hover:text-brand-blue" data-target="academics">Academics</button>
+                    <button onclick="switchPage('gallery')" class="nav-btn px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 hover:bg-white hover:shadow-sm text-slate-600 hover:text-brand-blue" data-target="gallery">Gallery</button>
+                    <button onclick="switchPage('results')" class="nav-btn px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 hover:bg-white hover:shadow-sm text-slate-600 hover:text-brand-blue flex items-center gap-2" data-target="results"><i class="fa-solid fa-square-poll-vertical text-brand-gold"></i> Results</button>
+                    <button onclick="switchPage('id-card')" class="nav-btn px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 hover:bg-white hover:shadow-sm text-slate-600 hover:text-brand-blue flex items-center gap-2" data-target="id-card"><i class="fa-solid fa-id-card text-brand-accent"></i> ID Card</button>
+                    <button onclick="switchPage('contact')" class="nav-btn px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 hover:bg-white hover:shadow-sm text-slate-600 hover:text-brand-blue" data-target="contact">Contact</button>
+                </div>
+
+                <!-- Action Button -->
+                <div class="flex items-center gap-3">
+                    <button onclick="switchPage('admissions')" class="hidden md:flex bg-slate-900 hover:bg-slate-800 text-white px-6 py-2.5 rounded-full text-sm font-semibold shadow-lg shadow-slate-900/20 transition-all transform hover:-translate-y-0.5">
+                        Admissions Open
+                    </button>
+                    
+                    <!-- Mobile Menu Button -->
+                    <!-- Added cursor-pointer and hover effect for better feedback -->
+                    <button onclick="toggleMobileMenu()" class="lg:hidden w-10 h-10 flex items-center justify-center rounded-full bg-white shadow-sm border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu Overlay -->
+    <!-- FIX: Changed z-40 to z-[60] so it sits ON TOP of the navbar. Added padding top. -->
+    <div id="mobile-menu" class="fixed inset-0 z-[60] bg-white transform translate-x-full transition-transform duration-300 lg:hidden flex flex-col justify-center items-center gap-8">
+        
+        <!-- Close Button -->
+        <button onclick="toggleMobileMenu()" class="absolute top-6 right-6 w-12 h-12 flex items-center justify-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-red-500 transition-colors cursor-pointer">
+            <i class="fa-solid fa-xmark text-2xl"></i>
+        </button>
+
+        <!-- Menu Links -->
+        <div class="flex flex-col items-center gap-6 w-full px-8">
+             <div class="mb-6 flex flex-col items-center">
+                <div class="w-14 h-14 bg-brand-blue rounded-2xl flex items-center justify-center text-white text-2xl mb-2 shadow-lg shadow-blue-500/30">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <span class="font-bold text-slate-900 text-xl tracking-tight">FSA Academy</span>
+            </div>
+
+            <a href="#" onclick="mobileNav('home')" class="w-full text-center py-3 text-xl font-bold text-slate-800 hover:text-brand-blue hover:bg-slate-50 rounded-xl transition-all">Home</a>
+            <a href="#" onclick="mobileNav('academics')" class="w-full text-center py-3 text-xl font-bold text-slate-800 hover:text-brand-blue hover:bg-slate-50 rounded-xl transition-all">Academics</a>
+            <a href="#" onclick="mobileNav('gallery')" class="w-full text-center py-3 text-xl font-bold text-slate-800 hover:text-brand-blue hover:bg-slate-50 rounded-xl transition-all">Gallery</a>
+            <a href="#" onclick="mobileNav('results')" class="w-full text-center py-3 text-xl font-bold text-slate-800 hover:text-brand-blue hover:bg-slate-50 rounded-xl transition-all">Student Results</a>
+            <a href="#" onclick="mobileNav('id-card')" class="w-full text-center py-3 text-xl font-bold text-slate-800 hover:text-brand-blue hover:bg-slate-50 rounded-xl transition-all">ID Generator</a>
+            <a href="#" onclick="mobileNav('contact')" class="w-full text-center py-3 text-xl font-bold text-slate-800 hover:text-brand-blue hover:bg-slate-50 rounded-xl transition-all">Contact</a>
+            
+            <button onclick="mobileNav('admissions')" class="w-full mt-4 bg-slate-900 text-white py-4 rounded-xl font-bold shadow-lg shadow-slate-900/20 active:scale-95 transition-transform">
+                Apply for Admission
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="pt-20 min-h-screen">
+
+        <!-- ================= PAGE: HOME ================= -->
+        <section id="home" class="page-section active">
+            <!-- Hero -->
+            <div class="relative min-h-[90vh] flex items-center overflow-hidden">
+                <!-- Abstract Background -->
+                <div class="absolute inset-0 bg-slate-50">
+                    <div class="absolute top-0 right-0 w-[800px] h-[800px] bg-brand-blue/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3"></div>
+                    <div class="absolute bottom-0 left-0 w-[600px] h-[600px] bg-brand-gold/10 rounded-full blur-3xl translate-y-1/3 -translate-x-1/4"></div>
+                    <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-20"></div>
+                </div>
+
+                <div class="container mx-auto px-4 relative z-10 grid lg:grid-cols-2 gap-12 items-center">
+                    <div class="space-y-8 pt-10 lg:pt-0">
+                        <div class="inline-flex items-center gap-2 px-4 py-2 bg-white rounded-full shadow-sm border border-slate-200 text-sm font-semibold text-brand-blue animate-float">
+                            <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                            Admissions Open for 2025-26
+                        </div>
+                        <h1 class="text-5xl lg:text-7xl font-bold text-slate-900 leading-[1.1] font-sans">
+                            Elevate Your <br>
+                            <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-blue to-brand-accent font-serif italic pr-2">Potential</span>
+                        </h1>
+                        <p class="text-lg text-slate-600 max-w-xl leading-relaxed">
+                            Experience a curriculum designed for the future. From robotics labs to mindfulness studios, FSA prepares students for a rapidly changing world.
+                        </p>
+                        <div class="flex flex-wrap gap-4">
+                            <button onclick="switchPage('admissions')" class="px-8 py-4 bg-brand-blue hover:bg-blue-600 text-white rounded-xl font-semibold shadow-xl shadow-blue-500/20 transition-all transform hover:-translate-y-1 flex items-center gap-3">
+                                Apply Now <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                            <button onclick="switchPage('results')" class="px-8 py-4 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl font-semibold shadow-sm transition-all flex items-center gap-3">
+                                Student Portal <i class="fa-solid fa-lock"></i>
+                            </button>
+                        </div>
+
+                        <!-- Quick Stats -->
+                        <div class="pt-8 grid grid-cols-3 gap-8 border-t border-slate-200">
+                            <div>
+                                <h3 class="text-3xl font-bold text-slate-900">100%</h3>
+                                <p class="text-sm text-slate-500 font-medium">University Acceptance</p>
+                            </div>
+                            <div>
+                                <h3 class="text-3xl font-bold text-slate-900">25+</h3>
+                                <p class="text-sm text-slate-500 font-medium">Sports Facilities</p>
+                            </div>
+                            <div>
+                                <h3 class="text-3xl font-bold text-slate-900">1:15</h3>
+                                <p class="text-sm text-slate-500 font-medium">Teacher Ratio</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hero Visual -->
+                    <div class="relative hidden lg:block">
+                        <div class="relative z-10 rounded-3xl overflow-hidden shadow-2xl border-8 border-white transform rotate-2 hover:rotate-0 transition-all duration-500">
+                            <img src="https://images.unsplash.com/photo-1544531586-fde5298cdd40?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80" alt="Student" class="w-full object-cover h-[600px]">
+                            
+                            <!-- Floating Glass Card -->
+                            <div class="absolute bottom-8 left-8 right-8 glass-panel p-6 rounded-xl flex items-center justify-between">
+                                <div>
+                                    <p class="text-xs font-bold text-brand-blue uppercase">Latest Achievement</p>
+                                    <p class="font-semibold text-slate-800">National Robotics Champions 2024</p>
+                                </div>
+                                <div class="w-12 h-12 bg-brand-gold rounded-full flex items-center justify-center text-white text-xl">
+                                    <i class="fa-solid fa-trophy"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Decorative Blob -->
+                        <div class="absolute -bottom-10 -right-10 w-64 h-64 bg-brand-accent/20 rounded-full blur-3xl -z-10"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trusted Partners Strip -->
+            <div class="bg-white border-b border-slate-100 py-6 overflow-hidden">
+                <div class="container mx-auto px-4">
+                    <p class="text-center text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Accredited by Global Institutions</p>
+                    <div class="flex justify-center gap-12 opacity-50 grayscale hover:grayscale-0 transition-all duration-500 flex-wrap">
+                        <i class="fa-brands fa-google text-3xl"></i>
+                        <i class="fa-brands fa-microsoft text-3xl"></i>
+                        <i class="fa-brands fa-aws text-3xl"></i>
+                        <i class="fa-solid fa-building-columns text-3xl"></i>
+                        <i class="fa-solid fa-university text-3xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feature Grid -->
+            <div class="py-20 bg-slate-50">
+                <div class="container mx-auto px-4">
+                    <div class="text-center mb-16">
+                        <h2 class="text-4xl font-bold text-slate-900 mb-4 font-serif">Quick Access</h2>
+                        <p class="text-slate-500">Everything you need, right at your fingertips.</p>
+                    </div>
+                    <div class="grid md:grid-cols-3 gap-8">
+                        <!-- Card 1 -->
+                        <div class="group p-8 rounded-3xl bg-white border border-slate-100 hover:shadow-xl hover:shadow-blue-500/5 transition-all duration-300 cursor-pointer" onclick="switchPage('results')">
+                            <div class="w-14 h-14 bg-blue-100 text-brand-blue rounded-2xl flex items-center justify-center text-2xl mb-6 group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-chart-line"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-slate-900 mb-3">Result Portal</h3>
+                            <p class="text-slate-500 text-sm leading-relaxed mb-4">View academic performance, download marksheets, and track progress instantly.</p>
+                            <span class="text-brand-blue font-semibold text-sm group-hover:underline">Check Results &rarr;</span>
+                        </div>
+
+                        <!-- Card 2 -->
+                        <div class="group p-8 rounded-3xl bg-white border border-slate-100 hover:shadow-xl hover:shadow-blue-500/5 transition-all duration-300 cursor-pointer" onclick="switchPage('id-card')">
+                            <div class="w-14 h-14 bg-purple-100 text-purple-600 rounded-2xl flex items-center justify-center text-2xl mb-6 group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-id-badge"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-slate-900 mb-3">ID Generator</h3>
+                            <p class="text-slate-500 text-sm leading-relaxed mb-4">Generate and print your official student identity card with QR code integration.</p>
+                            <span class="text-purple-600 font-semibold text-sm group-hover:underline">Create ID &rarr;</span>
+                        </div>
+
+                        <!-- Card 3 -->
+                        <div class="group p-8 rounded-3xl bg-white border border-slate-100 hover:shadow-xl hover:shadow-blue-500/5 transition-all duration-300 cursor-pointer" onclick="switchPage('academics')">
+                            <div class="w-14 h-14 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center text-2xl mb-6 group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-book-open-reader"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-slate-900 mb-3">E-Library</h3>
+                            <p class="text-slate-500 text-sm leading-relaxed mb-4">Access thousands of digital resources, research papers, and audiobooks.</p>
+                            <span class="text-amber-600 font-semibold text-sm group-hover:underline">Browse Library &rarr;</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- New: Vision / Video Section -->
+            <div class="py-20 bg-white overflow-hidden">
+                <div class="container mx-auto px-4">
+                    <div class="grid lg:grid-cols-2 gap-16 items-center">
+                        <div class="relative order-2 lg:order-1">
+                            <div class="absolute inset-0 bg-brand-blue rounded-3xl transform rotate-3 translate-x-2 translate-y-2 opacity-20"></div>
+                            <div class="relative rounded-3xl overflow-hidden shadow-2xl group cursor-pointer">
+                                <img src="https://images.unsplash.com/photo-1592280771800-1c3c66e8e566?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80" alt="Campus" class="w-full h-[400px] object-cover transition duration-700 group-hover:scale-110">
+                                <div class="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/40 transition">
+                                    <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center text-brand-blue text-2xl pl-1 shadow-lg animate-pulse-soft">
+                                        <i class="fa-solid fa-play"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="order-1 lg:order-2">
+                            <span class="text-brand-blue font-bold tracking-wider uppercase text-sm">Principal's Message</span>
+                            <h2 class="text-4xl lg:text-5xl font-bold text-slate-900 mt-4 mb-6 font-serif">Cultivating Leaders of Tomorrow</h2>
+                            <p class="text-slate-600 text-lg leading-relaxed mb-6">
+                                "At FSA, we believe education goes beyond textbooks. It's about character, innovation, and resilience. We invite you to be part of a community that values excellence in every endeavor."
+                            </p>
+                            <div class="flex items-center gap-4">
+                                <img src="https://randomuser.me/api/portraits/women/68.jpg" class="w-16 h-16 rounded-full border-4 border-slate-100">
+                                <div>
+                                    <p class="font-bold text-slate-900 text-lg">Dr. Eleanor Sterling</p>
+                                    <p class="text-sm text-slate-500">Principal, FSA</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= PAGE: GALLERY ================= -->
+        <section id="gallery" class="page-section">
+            <div class="min-h-screen bg-white py-12 px-4">
+                <div class="container mx-auto max-w-7xl">
+                    <div class="text-center mb-12">
+                        <span class="px-3 py-1 bg-brand-light text-brand-blue border border-brand-blue/20 rounded-full text-xs font-bold uppercase tracking-wide">Our World</span>
+                        <h2 class="text-5xl font-bold text-slate-900 mt-4 mb-4 font-serif">The FSA Experience</h2>
+                        <p class="text-slate-500 max-w-2xl mx-auto">Explore the moments that define us. From classrooms to playgrounds, every corner of our campus tells a story.</p>
+                    </div>
+
+                    <div class="columns-1 md:columns-2 lg:columns-3 gap-6 space-y-6">
+                        <div class="gallery-item break-inside-avoid rounded-2xl relative group cursor-pointer">
+                            <img src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" class="w-full rounded-2xl shadow-md">
+                            <div class="gallery-overlay absolute inset-0 flex flex-col justify-end p-6 rounded-2xl">
+                                <h4 class="text-white font-bold text-lg">Main Building</h4>
+                            </div>
+                        </div>
+                        <div class="gallery-item break-inside-avoid rounded-2xl relative group cursor-pointer">
+                            <img src="https://images.unsplash.com/photo-1571260899304-425eee4c7efc?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" class="w-full rounded-2xl shadow-md">
+                            <div class="gallery-overlay absolute inset-0 flex flex-col justify-end p-6 rounded-2xl">
+                                <h4 class="text-white font-bold text-lg">Science Lab</h4>
+                            </div>
+                        </div>
+                        <div class="gallery-item break-inside-avoid rounded-2xl relative group cursor-pointer">
+                            <img src="https://images.unsplash.com/photo-1509062522246-3755977927d7?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" class="w-full rounded-2xl shadow-md">
+                            <div class="gallery-overlay absolute inset-0 flex flex-col justify-end p-6 rounded-2xl">
+                                <h4 class="text-white font-bold text-lg">Art Studio</h4>
+                            </div>
+                        </div>
+                         <div class="gallery-item break-inside-avoid rounded-2xl relative group cursor-pointer">
+                            <img src="https://images.unsplash.com/photo-1588072432836-e10032774350?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" class="w-full rounded-2xl shadow-md">
+                             <div class="gallery-overlay absolute inset-0 flex flex-col justify-end p-6 rounded-2xl">
+                                <h4 class="text-white font-bold text-lg">Classroom Learning</h4>
+                            </div>
+                        </div>
+                        <div class="gallery-item break-inside-avoid rounded-2xl relative group cursor-pointer">
+                            <img src="https://images.unsplash.com/photo-1562774053-701939374585?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" class="w-full rounded-2xl shadow-md">
+                             <div class="gallery-overlay absolute inset-0 flex flex-col justify-end p-6 rounded-2xl">
+                                <h4 class="text-white font-bold text-lg">Annual Function</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= PAGE: ACADEMICS (With AI) ================= -->
+        <section id="academics" class="page-section">
+            <div class="min-h-screen bg-slate-50 py-12 px-4">
+                <div class="container mx-auto max-w-6xl">
+                    <div class="text-center mb-12">
+                        <span class="px-3 py-1 bg-amber-100 text-amber-600 rounded-full text-xs font-bold uppercase tracking-wide">Academics</span>
+                        <h2 class="text-4xl font-bold text-slate-900 mt-4 mb-2 font-serif">Curriculum & Learning</h2>
+                        <p class="text-slate-500">Explore our subjects and use AI to learn faster.</p>
+                    </div>
+
+                    <div class="grid lg:grid-cols-3 gap-8">
+                        <!-- Left: Standard Subjects -->
+                        <div class="lg:col-span-2 grid md:grid-cols-2 gap-6">
+                            <!-- Physics -->
+                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition">
+                                <div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center mb-4"><i class="fa-solid fa-atom"></i></div>
+                                <h3 class="text-lg font-bold mb-2">Science & Physics</h3>
+                                <p class="text-sm text-slate-500">From mechanics to quantum theory, our labs are equipped for discovery.</p>
+                            </div>
+                            <!-- Math -->
+                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition">
+                                <div class="w-10 h-10 bg-red-100 text-red-600 rounded-lg flex items-center justify-center mb-4"><i class="fa-solid fa-calculator"></i></div>
+                                <h3 class="text-lg font-bold mb-2">Mathematics</h3>
+                                <p class="text-sm text-slate-500">Building strong foundations in algebra, calculus, and logical reasoning.</p>
+                            </div>
+                            <!-- Literature -->
+                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition">
+                                <div class="w-10 h-10 bg-green-100 text-green-600 rounded-lg flex items-center justify-center mb-4"><i class="fa-solid fa-feather"></i></div>
+                                <h3 class="text-lg font-bold mb-2">Literature</h3>
+                                <p class="text-sm text-slate-500">Exploring classic and modern texts to foster critical thinking and empathy.</p>
+                            </div>
+                            <!-- Arts -->
+                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition">
+                                <div class="w-10 h-10 bg-purple-100 text-purple-600 rounded-lg flex items-center justify-center mb-4"><i class="fa-solid fa-palette"></i></div>
+                                <h3 class="text-lg font-bold mb-2">Visual Arts</h3>
+                                <p class="text-sm text-slate-500">Expressive arts program including painting, sculpture, and digital design.</p>
+                            </div>
+                        </div>
+
+                        <!-- Right: AI Tutor -->
+                        <div class="lg:col-span-1">
+                            <div class="bg-gradient-to-br from-indigo-600 to-purple-700 text-white rounded-3xl p-8 shadow-2xl relative overflow-hidden">
+                                <div class="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-2xl -translate-y-1/2 translate-x-1/3"></div>
+                                <div class="relative z-10">
+                                    <div class="flex items-center gap-2 mb-4">
+                                        <i class="fa-solid fa-robot text-2xl text-yellow-300"></i>
+                                        <h3 class="text-xl font-bold">AI Tutor ✨</h3>
+                                    </div>
+                                    <p class="text-indigo-100 text-sm mb-6">Stuck on a concept? Ask our AI Tutor to explain it simply or test your knowledge.</p>
+
+                                    <div class="space-y-4">
+                                        <div>
+                                            <label class="text-xs font-bold text-indigo-200 uppercase">Your Grade</label>
+                                            <select id="tutor-grade" class="w-full mt-1 bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-sm focus:outline-none focus:bg-white/20 transition">
+                                                <option class="text-slate-800" value="5th Grade">5th Grade</option>
+                                                <option class="text-slate-800" value="8th Grade">8th Grade</option>
+                                                <option class="text-slate-800" value="High School">High School</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="text-xs font-bold text-indigo-200 uppercase">Topic / Question</label>
+                                            <input type="text" id="tutor-topic" placeholder="e.g. Photosynthesis" class="w-full mt-1 bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-sm focus:outline-none focus:bg-white/20 transition placeholder-indigo-300">
+                                        </div>
+                                        <div class="flex gap-2">
+                                            <button onclick="askAITutor('explain')" id="tutor-btn-explain" class="flex-1 bg-white text-indigo-700 font-bold py-3 rounded-xl shadow-lg hover:bg-indigo-50 transition flex items-center justify-center gap-2">
+                                                <span>Explain ✨</span>
+                                            </button>
+                                            <button onclick="askAITutor('quiz')" id="tutor-btn-quiz" class="flex-1 bg-yellow-400 text-indigo-900 font-bold py-3 rounded-xl shadow-lg hover:bg-yellow-300 transition flex items-center justify-center gap-2">
+                                                <span>Quiz Me ❓</span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div id="tutor-response" class="mt-6 p-4 bg-white/10 rounded-xl border border-white/10 text-sm leading-relaxed hidden"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= PAGE: RESULTS PORTAL ================= -->
+        <section id="results" class="page-section">
+            <div class="min-h-screen bg-slate-50 py-12 px-4">
+                <div class="container mx-auto max-w-5xl">
+                    <div class="text-center mb-12">
+                        <span class="px-3 py-1 bg-blue-100 text-brand-blue rounded-full text-xs font-bold uppercase tracking-wide">Student Zone</span>
+                        <h2 class="text-4xl font-bold text-slate-900 mt-4 mb-2 font-serif">Academic Results</h2>
+                        <p class="text-slate-500">Enter your admission details to fetch your report card.</p>
+                    </div>
+
+                    <div class="grid lg:grid-cols-3 gap-8 items-start">
+                        <!-- Search Form -->
+                        <div class="bg-white p-8 rounded-2xl shadow-xl shadow-slate-200/50 border border-slate-100 lg:col-span-1">
+                            <form id="result-form" onsubmit="handleResultSearch(event)">
+                                <div class="mb-6">
+                                    <label class="block text-sm font-bold text-slate-700 mb-2">Academic Year</label>
+                                    <select class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-brand-blue focus:ring-2 focus:ring-blue-100 outline-none transition text-sm">
+                                        <option>2024-2025</option>
+                                        <option>2023-2024</option>
+                                    </select>
+                                </div>
+                                <div class="mb-6">
+                                    <label class="block text-sm font-bold text-slate-700 mb-2">Roll Number</label>
+                                    <input type="text" id="roll-input" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-brand-blue focus:ring-2 focus:ring-blue-100 outline-none transition text-sm" placeholder="e.g. 10245">
+                                    <p class="text-xs text-slate-400 mt-2">Try entering '12345' for demo.</p>
+                                </div>
+                                <button type="submit" class="w-full bg-brand-blue hover:bg-blue-600 text-white font-bold py-3 rounded-xl shadow-lg shadow-blue-500/30 transition-all">View Result</button>
+                            </form>
+
+                            <!-- Career Compass -->
+                            <div class="mt-8 pt-8 border-t border-slate-100">
+                                <div class="flex items-center gap-2 mb-4">
+                                    <div class="w-8 h-8 rounded-full bg-teal-100 text-teal-600 flex items-center justify-center"><i class="fa-solid fa-compass"></i></div>
+                                    <h3 class="font-bold text-slate-900">Career Compass ✨</h3>
+                                </div>
+                                <p class="text-xs text-slate-500 mb-4">Not sure what to do next? Let AI suggest a path based on your strengths.</p>
+                                <div class="space-y-3">
+                                    <input type="text" id="career-subject" placeholder="Favorite Subject (e.g. Math)" class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-sm focus:border-teal-500 outline-none">
+                                    <input type="text" id="career-hobby" placeholder="My Hobby (e.g. Painting)" class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-sm focus:border-teal-500 outline-none">
+                                    <button onclick="askCareerCompass()" id="career-btn" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-2 rounded-lg text-sm shadow-md transition">Analyze Paths ✨</button>
+                                </div>
+                                <div id="career-result" class="hidden mt-4 text-xs text-slate-600 bg-teal-50 p-3 rounded-lg border border-teal-100"></div>
+                            </div>
+                        </div>
+
+                        <!-- Result Display Area -->
+                        <div id="result-display" class="lg:col-span-2 hidden">
+                            <div class="bg-white rounded-2xl shadow-xl shadow-slate-200/50 border border-slate-100 overflow-hidden relative">
+                                <div class="bg-slate-900 text-white p-6 flex justify-between items-center">
+                                    <div>
+                                        <h3 class="text-xl font-bold">Annual Report Card</h3>
+                                        <p class="text-slate-400 text-sm">Session 2024-2025</p>
+                                    </div>
+                                    <div class="text-right">
+                                        <p class="text-sm text-slate-400">Date of Issue</p>
+                                        <p class="font-bold">28 Nov 2025</p>
+                                    </div>
+                                </div>
+                                <div class="p-8 border-b border-slate-100">
+                                    <div class="flex items-center gap-6 flex-col md:flex-row">
+                                        <img id="res-photo" src="https://randomuser.me/api/portraits/men/32.jpg" class="w-20 h-20 rounded-full border-4 border-slate-100 shadow-sm">
+                                        <div class="grid grid-cols-2 gap-x-12 gap-y-2 w-full">
+                                            <div>
+                                                <p class="text-xs text-slate-500 uppercase font-bold">Student Name</p>
+                                                <p id="res-name" class="font-bold text-slate-900 text-lg">Alex Johnson</p>
+                                            </div>
+                                            <div>
+                                                <p class="text-xs text-slate-500 uppercase font-bold">Class & Section</p>
+                                                <p class="font-bold text-slate-900 text-lg">X - A</p>
+                                            </div>
+                                            <div>
+                                                <p class="text-xs text-slate-500 uppercase font-bold">Roll Number</p>
+                                                <p id="res-roll" class="font-bold text-slate-900">12345</p>
+                                            </div>
+                                            <div>
+                                                <p class="text-xs text-slate-500 uppercase font-bold">Status</p>
+                                                <span class="inline-block px-2 py-0.5 bg-green-100 text-green-700 rounded text-xs font-bold">PASSED</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="p-8 overflow-x-auto">
+                                    <table class="w-full text-sm text-left">
+                                        <thead>
+                                            <tr class="text-slate-500 border-b border-slate-200">
+                                                <th class="pb-3 font-semibold">Subject</th>
+                                                <th class="pb-3 font-semibold text-center">Theory</th>
+                                                <th class="pb-3 font-semibold text-center">Practical</th>
+                                                <th class="pb-3 font-semibold text-center">Total</th>
+                                                <th class="pb-3 font-semibold text-right">Grade</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="text-slate-700" id="marks-body"></tbody>
+                                    </table>
+                                </div>
+                                <div class="bg-slate-50 p-6 flex justify-end gap-4 border-t border-slate-200">
+                                    <button onclick="window.print()" class="px-6 py-2 bg-slate-900 text-white rounded-lg font-semibold text-sm hover:bg-slate-800 transition flex items-center gap-2"><i class="fa-solid fa-download"></i> Download PDF</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- No Result State -->
+                        <div id="no-result" class="lg:col-span-2 flex flex-col items-center justify-center h-64 bg-white rounded-2xl border border-dashed border-slate-300">
+                            <div class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center text-slate-300 text-2xl mb-4"><i class="fa-solid fa-magnifying-glass"></i></div>
+                            <p class="text-slate-400 font-medium">Enter Roll Number to view result</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= PAGE: ID CARD GENERATOR ================= -->
+        <section id="id-card" class="page-section">
+            <div class="min-h-screen bg-slate-50 py-12 px-4">
+                <div class="container mx-auto max-w-6xl">
+                    <div class="text-center mb-12">
+                        <span class="px-3 py-1 bg-purple-100 text-purple-600 rounded-full text-xs font-bold uppercase tracking-wide">Utility Tool</span>
+                        <h2 class="text-4xl font-bold text-slate-900 mt-4 mb-2 font-serif">Smart ID Generator</h2>
+                        <p class="text-slate-500">Create a digital student ID card instantly.</p>
+                    </div>
+
+                    <div class="grid lg:grid-cols-2 gap-12 items-center">
+                        <!-- Input Form -->
+                        <div class="bg-white p-8 rounded-3xl shadow-xl shadow-purple-500/5 border border-slate-100">
+                            <h3 class="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2"><i class="fa-solid fa-pen-to-square text-purple-500"></i> Student Details</h3>
+                            <form id="id-form" class="space-y-4">
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="text-xs font-bold text-slate-500 uppercase">First Name</label>
+                                        <input type="text" id="id-fname" class="w-full mt-1 px-4 py-2 rounded-lg bg-slate-50 border focus:border-purple-500 focus:ring-1 focus:ring-purple-200 outline-none transition" value="Rahul" oninput="updateIDCard()">
+                                    </div>
+                                    <div>
+                                        <label class="text-xs font-bold text-slate-500 uppercase">Last Name</label>
+                                        <input type="text" id="id-lname" class="w-full mt-1 px-4 py-2 rounded-lg bg-slate-50 border focus:border-purple-500 focus:ring-1 focus:ring-purple-200 outline-none transition" value="Sharma" oninput="updateIDCard()">
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="text-xs font-bold text-slate-500 uppercase">Class</label>
+                                        <select id="id-class" class="w-full mt-1 px-4 py-2 rounded-lg bg-slate-50 border focus:border-purple-500 outline-none" onchange="updateIDCard()">
+                                            <option>X - A</option>
+                                            <option>XI - Science</option>
+                                            <option>XII - Commerce</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="text-xs font-bold text-slate-500 uppercase">Roll No</label>
+                                        <input type="text" id="id-roll" class="w-full mt-1 px-4 py-2 rounded-lg bg-slate-50 border focus:border-purple-500 outline-none" value="2301" oninput="updateIDCard()">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="text-xs font-bold text-slate-500 uppercase">Blood Group</label>
+                                    <select id="id-blood" class="w-full mt-1 px-4 py-2 rounded-lg bg-slate-50 border focus:border-purple-500 outline-none" onchange="updateIDCard()">
+                                        <option>B+</option>
+                                        <option>A+</option>
+                                        <option>O+</option>
+                                        <option>AB+</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="text-xs font-bold text-slate-500 uppercase">Photo URL</label>
+                                    <input type="text" id="id-photo-url" class="w-full mt-1 px-4 py-2 rounded-lg bg-slate-50 border focus:border-purple-500 outline-none" placeholder="Paste image link..." oninput="updateIDCard()">
+                                </div>
+                            </form>
+
+                            <div class="mt-8 pt-6 border-t border-slate-100 flex gap-4">
+                                <button onclick="window.print()" class="flex-1 bg-purple-600 hover:bg-purple-700 text-white py-3 rounded-xl font-bold shadow-lg shadow-purple-500/30 transition-all flex items-center justify-center gap-2"><i class="fa-solid fa-print"></i> Print / Save PDF</button>
+                                <button onclick="resetIDForm()" class="px-4 py-3 bg-slate-100 text-slate-600 rounded-xl font-bold hover:bg-slate-200 transition"><i class="fa-solid fa-rotate-left"></i></button>
+                            </div>
+                        </div>
+
+                        <!-- Live Preview -->
+                        <div class="flex justify-center items-center p-8 bg-slate-200/50 rounded-3xl border border-dashed border-slate-300 min-h-[500px]">
+                            <div id="id-card-preview" class="w-[320px] h-[500px] bg-white rounded-2xl shadow-2xl overflow-hidden relative font-sans flex flex-col print:shadow-none print:border print:border-gray-200">
+                                <div class="h-32 bg-gradient-to-br from-brand-blue to-brand-navy relative">
+                                    <div class="absolute bottom-0 left-0 w-full h-12 bg-white rounded-t-[3rem]"></div>
+                                    <div class="absolute top-6 left-0 w-full text-center">
+                                        <div class="flex items-center justify-center gap-2 text-white">
+                                            <i class="fa-solid fa-graduation-cap text-2xl"></i>
+                                            <h3 class="font-bold text-lg tracking-wide">FSA ACADEMY</h3>
+                                        </div>
+                                        <p class="text-blue-200 text-[10px] tracking-widest uppercase mt-1">Excellence in Education</p>
+                                    </div>
+                                </div>
+                                <div class="relative -mt-16 text-center px-6">
+                                    <div class="w-28 h-28 mx-auto rounded-full p-1 bg-white shadow-lg">
+                                        <img id="preview-img" src="https://images.unsplash.com/photo-1599566150163-29194dcaad36?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80" class="w-full h-full rounded-full object-cover">
+                                    </div>
+                                    <h2 id="preview-name" class="text-2xl font-bold text-slate-900 mt-3">Rahul Sharma</h2>
+                                    <span class="px-3 py-1 bg-blue-50 text-brand-blue text-xs font-bold rounded-full uppercase mt-1 inline-block">Student</span>
+                                </div>
+                                <div class="px-8 mt-6 space-y-3">
+                                    <div class="flex justify-between border-b border-slate-100 pb-2">
+                                        <span class="text-xs text-slate-400 font-bold uppercase">ID No.</span>
+                                        <span id="preview-roll" class="text-sm font-bold text-slate-800">2301</span>
+                                    </div>
+                                    <div class="flex justify-between border-b border-slate-100 pb-2">
+                                        <span class="text-xs text-slate-400 font-bold uppercase">Class</span>
+                                        <span id="preview-class" class="text-sm font-bold text-slate-800">X - A</span>
+                                    </div>
+                                    <div class="flex justify-between border-b border-slate-100 pb-2">
+                                        <span class="text-xs text-slate-400 font-bold uppercase">Blood Grp</span>
+                                        <span id="preview-blood" class="text-sm font-bold text-red-500">B+</span>
+                                    </div>
+                                    <div class="flex justify-between pt-1">
+                                        <span class="text-xs text-slate-400 font-bold uppercase">Valid Thru</span>
+                                        <span class="text-sm font-bold text-slate-800">Mar 2026</span>
+                                    </div>
+                                </div>
+                                <div class="mt-auto bg-slate-50 p-4 text-center">
+                                    <div class="h-8 bg-slate-800 w-3/4 mx-auto mb-2 opacity-80" style="background-image: repeating-linear-gradient(90deg, transparent, transparent 2px, #000 2px, #000 4px);"></div>
+                                    <p class="text-[10px] text-slate-400">If found, please return to FSA Office.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= PAGE: ADMISSIONS ================= -->
+        <section id="admissions" class="page-section">
+            <div class="min-h-screen bg-white py-12 px-4">
+                <div class="container mx-auto max-w-4xl">
+                    <div class="text-center mb-16">
+                        <h2 class="text-5xl font-bold text-slate-900 mb-6 font-serif">Join Our Community</h2>
+                        <p class="text-lg text-slate-600">Begin your journey towards excellence. Fill out the enquiry form below.</p>
+                    </div>
+
+                    <div class="bg-slate-50 p-10 rounded-3xl border border-slate-200">
+                        <!-- AI Helper Notice -->
+                        <div class="mb-6 bg-indigo-50 border border-indigo-100 p-4 rounded-xl flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                                <div>
+                                    <p class="text-sm font-bold text-indigo-900">Need help writing?</p>
+                                    <p class="text-xs text-indigo-600">Fill in the details and click "Magic Draft" to generate a professional message.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <form id="admission-form">
+                            <div class="grid md:grid-cols-2 gap-8 mb-8">
+                                <div class="space-y-2">
+                                    <label class="text-sm font-bold text-slate-900">Parent's Name</label>
+                                    <input type="text" id="adm-parent" class="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 focus:border-brand-blue outline-none transition" placeholder="John Doe">
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-sm font-bold text-slate-900">Phone Number</label>
+                                    <input type="text" class="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 focus:border-brand-blue outline-none transition" placeholder="+1 234 567 890">
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-sm font-bold text-slate-900">Child's Name</label>
+                                    <input type="text" id="adm-child" class="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 focus:border-brand-blue outline-none transition" placeholder="Baby Doe">
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-sm font-bold text-slate-900">Grade Applying For</label>
+                                    <select id="adm-grade" class="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 focus:border-brand-blue outline-none transition">
+                                        <option>Nursery</option>
+                                        <option>Grade 1</option>
+                                        <option>Grade 6</option>
+                                        <option>Grade 9</option>
+                                        <option>Grade 11 (Science)</option>
+                                        <option>Grade 11 (Commerce)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="space-y-2 mb-8 relative">
+                                <label class="text-sm font-bold text-slate-900">Message / Queries <span class="text-slate-400 font-normal ml-2">(Type simple points here)</span></label>
+                                <textarea id="adm-message" class="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 focus:border-brand-blue outline-none transition h-32" placeholder="e.g. Interested in sports facilities, hostel availability, and fee structure."></textarea>
+                                <button type="button" onclick="generateAdmissionDraft()" id="draft-btn" class="absolute bottom-4 right-4 bg-indigo-600 hover:bg-indigo-700 text-white text-xs px-3 py-1.5 rounded-lg shadow-md transition flex items-center gap-2"><i class="fa-solid fa-wand-magic-sparkles"></i> Magic Draft</button>
+                            </div>
+                            <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-4 rounded-xl shadow-xl transition-all">Submit Application</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= PAGE: CONTACT ================= -->
+        <section id="contact" class="page-section">
+            <div class="min-h-screen flex items-center bg-slate-900 text-white py-12 px-4 relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-[500px] h-[500px] bg-brand-blue/20 rounded-full blur-[100px]"></div>
+                <div class="absolute bottom-0 left-0 w-[500px] h-[500px] bg-brand-accent/20 rounded-full blur-[100px]"></div>
+
+                <div class="container mx-auto grid lg:grid-cols-2 gap-16 relative z-10">
+                    <div>
+                        <h2 class="text-5xl font-bold mb-8 font-serif">Let's Connect</h2>
+                        <div class="space-y-8">
+                            <div class="flex items-center gap-6 p-6 bg-white/5 rounded-2xl border border-white/10 backdrop-blur-md hover:bg-white/10 transition">
+                                <div class="w-12 h-12 rounded-full bg-brand-blue flex items-center justify-center text-xl"><i class="fa-solid fa-location-dot"></i></div>
+                                <div>
+                                    <p class="text-slate-400 text-sm uppercase font-bold tracking-wider">Campus</p>
+                                    <p class="text-lg font-medium">123 Knowledge Park, Education City</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-6 p-6 bg-white/5 rounded-2xl border border-white/10 backdrop-blur-md hover:bg-white/10 transition">
+                                <div class="w-12 h-12 rounded-full bg-brand-gold flex items-center justify-center text-xl text-slate-900"><i class="fa-solid fa-phone"></i></div>
+                                <div>
+                                    <p class="text-slate-400 text-sm uppercase font-bold tracking-wider">Admissions Office</p>
+                                    <p class="text-lg font-medium">+1 (555) 123-4567</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-6 p-6 bg-white/5 rounded-2xl border border-white/10 backdrop-blur-md hover:bg-white/10 transition">
+                                <div class="w-12 h-12 rounded-full bg-brand-accent flex items-center justify-center text-xl"><i class="fa-solid fa-envelope"></i></div>
+                                <div>
+                                    <p class="text-slate-400 text-sm uppercase font-bold tracking-wider">Email Support</p>
+                                    <p class="text-lg font-medium">hello@fsa.edu.school</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FLOATING CHAT WIDGET -->
+    <div class="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-4">
+        <div id="chat-window" class="chat-widget closed w-[350px] h-[450px] bg-white rounded-2xl shadow-2xl flex flex-col border border-slate-200 overflow-hidden">
+            <div class="bg-slate-900 text-white p-4 flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <div class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+                    <span class="font-bold text-sm">Virtual Counselor</span>
+                </div>
+                <button onclick="toggleChat()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <div id="chat-messages" class="flex-1 p-4 overflow-y-auto space-y-3 bg-slate-50">
+                <div class="flex items-start gap-2">
+                    <div class="w-8 h-8 rounded-full bg-slate-900 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-robot"></i></div>
+                    <div class="bg-white p-3 rounded-lg rounded-tl-none shadow-sm text-sm border border-slate-200">
+                        Hello! I'm the FSA Virtual Assistant. How can I help you today?
+                    </div>
+                </div>
+            </div>
+            <div class="p-3 bg-white border-t border-slate-100 flex gap-2">
+                <input id="chat-input" type="text" class="flex-1 bg-slate-100 border-none rounded-full px-4 py-2 text-sm focus:ring-2 focus:ring-slate-900 outline-none" placeholder="Ask a question..." onkeypress="handleChatKey(event)">
+                <button onclick="sendChatMessage()" class="w-9 h-9 rounded-full bg-slate-900 text-white flex items-center justify-center hover:bg-brand-blue transition"><i class="fa-solid fa-paper-plane text-xs"></i></button>
+            </div>
+        </div>
+
+        <button onclick="toggleChat()" class="relative w-14 h-14 bg-slate-900 text-white rounded-full shadow-xl hover:scale-110 transition-transform flex items-center justify-center text-2xl group">
+            <span class="absolute top-0 right-0 w-4 h-4 bg-red-500 rounded-full border-2 border-white"></span>
+            <i class="fa-solid fa-comment-dots group-hover:hidden"></i>
+            <i class="fa-solid fa-chevron-down hidden group-hover:block"></i>
+        </button>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 pt-16 pb-8">
+        <div class="container mx-auto px-4 text-center">
+            <div class="flex items-center justify-center gap-2 mb-6">
+                <i class="fa-solid fa-graduation-cap text-3xl text-brand-blue"></i>
+                <span class="text-2xl font-bold text-slate-900 tracking-tighter">FSA.</span>
+            </div>
+            <div class="flex justify-center gap-8 text-slate-500 mb-8 font-medium">
+                <a href="#" class="hover:text-brand-blue transition">Privacy</a>
+                <a href="#" class="hover:text-brand-blue transition">Terms</a>
+                <a href="#" class="hover:text-brand-blue transition">Careers</a>
+                <a href="#" class="hover:text-brand-blue transition">Alumni</a>
+            </div>
+            <p class="text-slate-400 text-sm">&copy; 2025 Future Scholars Academy. Built for the Next Generation.</p>
+        </div>
+    </footer>
+
+    <!-- LOGIC -->
+    <script>
+        const apiKey = ""; 
+
+        async function callGeminiAPI(prompt) {
+            if (!apiKey) {
+                console.error("API Key missing");
+                return "Error: API Key is missing. Please configure the environment.";
+            }
+
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }]
+            };
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                return data.candidates[0].content.parts[0].text;
+            } catch (error) {
+                console.error("Gemini API Error:", error);
+                return "Sorry, I'm having trouble connecting to the server right now. Please try again later.";
+            }
+        }
+
+        function switchPage(pageId) {
+            const sections = document.querySelectorAll('.page-section');
+            sections.forEach(section => {
+                section.classList.remove('active');
+            });
+
+            const target = document.getElementById(pageId) || document.getElementById('home');
+            target.classList.add('active');
+
+            const navBtns = document.querySelectorAll('.nav-btn');
+            navBtns.forEach(btn => {
+                btn.classList.remove('bg-slate-900', 'text-brand-blue', 'font-bold');
+                btn.classList.add('text-slate-600');
+                if (btn.dataset.target === pageId) {
+                    btn.classList.add('text-brand-blue', 'font-bold');
+                }
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // Ensure mobile menu closes
+            const menu = document.getElementById('mobile-menu');
+            if (!menu.classList.contains('translate-x-full')) {
+                menu.classList.add('translate-x-full');
+            }
+        }
+
+        function mobileNav(pageId) {
+            switchPage(pageId);
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('translate-x-full');
+        }
+
+        function handleResultSearch(e) {
+            e.preventDefault();
+            const rollInput = document.getElementById('roll-input').value;
+            const displayArea = document.getElementById('result-display');
+            const noResultArea = document.getElementById('no-result');
+            const marksBody = document.getElementById('marks-body');
+
+            const students = {
+                '12345': {
+                    name: 'Alex Johnson', class: 'X - A', marks: [
+                        { sub: 'Mathematics', th: 75, pr: 19, tot: 94, gr: 'A+' },
+                        { sub: 'Science', th: 68, pr: 18, tot: 86, gr: 'A' },
+                        { sub: 'English', th: 72, pr: 20, tot: 92, gr: 'A+' },
+                        { sub: 'Computer Sc.', th: 45, pr: 48, tot: 93, gr: 'A+' },
+                        { sub: 'Social Sc.', th: 70, pr: 18, tot: 88, gr: 'A' }
+                    ]
+                }
+            };
+
+            if (students[rollInput]) {
+                const data = students[rollInput];
+                document.getElementById('res-name').innerText = data.name;
+                document.getElementById('res-roll').innerText = rollInput;
+
+                marksBody.innerHTML = '';
+                data.marks.forEach(m => {
+                    const row = `<tr class="border-b border-slate-100 last:border-0 hover:bg-slate-50 transition">
+                        <td class="py-3 font-medium text-slate-800">${m.sub}</td>
+                        <td class="py-3 text-center text-slate-500">${m.th}</td>
+                        <td class="py-3 text-center text-slate-500">${m.pr}</td>
+                        <td class="py-3 text-center font-bold text-slate-800">${m.tot}</td>
+                        <td class="py-3 text-right"><span class="px-2 py-1 bg-blue-50 text-blue-600 rounded text-xs font-bold">${m.gr}</span></td>
+                    </tr>`;
+                    marksBody.innerHTML += row;
+                });
+
+                displayArea.classList.remove('hidden');
+                noResultArea.classList.add('hidden');
+            } else {
+                alert("Roll Number not found! Try '12345'");
+            }
+        }
+
+        function updateIDCard() {
+            const fname = document.getElementById('id-fname').value;
+            const lname = document.getElementById('id-lname').value;
+            const cls = document.getElementById('id-class').value;
+            const roll = document.getElementById('id-roll').value;
+            const blood = document.getElementById('id-blood').value;
+            const photo = document.getElementById('id-photo-url').value;
+
+            document.getElementById('preview-name').innerText = fname + " " + lname;
+            document.getElementById('preview-class').innerText = cls;
+            document.getElementById('preview-roll').innerText = roll;
+            document.getElementById('preview-blood').innerText = blood;
+
+            if (photo && photo.length > 5) {
+                document.getElementById('preview-img').src = photo;
+            }
+        }
+
+        function resetIDForm() {
+            document.getElementById('id-form').reset();
+            updateIDCard(); 
+        }
+
+        async function generateAdmissionDraft() {
+            const parent = document.getElementById('adm-parent').value || "[Parent Name]";
+            const child = document.getElementById('adm-child').value || "[Child Name]";
+            const grade = document.getElementById('adm-grade').value;
+            const notes = document.getElementById('adm-message').value;
+            const btn = document.getElementById('draft-btn');
+            const textArea = document.getElementById('adm-message');
+
+            if (!notes) {
+                textArea.placeholder = "Please type some points first! (e.g. 'Interested in robotics, fee structure?')";
+                textArea.focus();
+                return;
+            }
+
+            const originalBtnText = btn.innerHTML;
+            btn.innerHTML = `<span class="loading-dots">Drafting</span>`;
+            btn.disabled = true;
+
+            const prompt = `Write a polite, professional, and formal school admission enquiry message.
+            Sender: Parent named ${parent}.
+            Subject: Admission for child ${child} in ${grade}.
+            Key points to include: ${notes}.
+            Keep it concise (under 150 words) and ready to send.`;
+
+            const result = await callGeminiAPI(prompt);
+            textArea.value = result;
+            btn.innerHTML = originalBtnText;
+            btn.disabled = false;
+        }
+
+        async function askAITutor(mode) {
+            const grade = document.getElementById('tutor-grade').value;
+            const topic = document.getElementById('tutor-topic').value;
+            const responseDiv = document.getElementById('tutor-response');
+
+            if (!topic) {
+                document.getElementById('tutor-topic').focus();
+                return;
+            }
+
+            const btnExplain = document.getElementById('tutor-btn-explain');
+            const btnQuiz = document.getElementById('tutor-btn-quiz');
+
+            if (mode === 'explain') {
+                btnExplain.innerHTML = `<span class="loading-dots">Thinking</span>`;
+                btnExplain.disabled = true;
+            } else {
+                btnQuiz.innerHTML = `<span class="loading-dots">Generating</span>`;
+                btnQuiz.disabled = true;
+            }
+
+            responseDiv.classList.remove('hidden');
+            responseDiv.innerText = mode === 'explain' ? "Analyzing topic..." : "Creating quiz...";
+
+            let prompt = "";
+            if (mode === 'explain') {
+                prompt = `Act as a friendly and encouraging school teacher. Explain the topic "${topic}" to a student in ${grade}.
+                Use simple language, analogies, and bullet points if necessary. Keep it under 100 words.`;
+            } else {
+                prompt = `Generate a mini-quiz with 3 multiple-choice questions about "${topic}" for a ${grade} student.
+                Format: 
+                Q1: [Question]
+                A) [Option]
+                B) [Option]
+                C) [Option]
+                (Correct: X)
+                
+                Keep it concise.`;
+            }
+
+            const result = await callGeminiAPI(prompt);
+            responseDiv.innerText = result;
+
+            btnExplain.innerHTML = `<span>Explain ✨</span>`;
+            btnExplain.disabled = false;
+            btnQuiz.innerHTML = `<span>Quiz Me ❓</span>`;
+            btnQuiz.disabled = false;
+        }
+
+        async function askCareerCompass() {
+            const subject = document.getElementById('career-subject').value;
+            const hobby = document.getElementById('career-hobby').value;
+            const resultDiv = document.getElementById('career-result');
+            const btn = document.getElementById('career-btn');
+
+            if (!subject || !hobby) {
+                alert("Please fill in both fields!");
+                return;
+            }
+
+            const originalText = btn.innerHTML;
+            btn.innerHTML = `<span class="loading-dots">Analyzing</span>`;
+            btn.disabled = true;
+            resultDiv.classList.remove('hidden');
+            resultDiv.innerText = "Finding your path...";
+
+            const prompt = `Suggest 3 suitable career paths or university majors for a high school student who loves "${subject}" and enjoys "${hobby}" as a hobby.
+            Format as a simple bulleted list with 1 sentence description for each.`;
+
+            const result = await callGeminiAPI(prompt);
+            resultDiv.innerText = result;
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        }
+
+        function toggleChat() {
+            document.getElementById('chat-window').classList.toggle('closed');
+        }
+
+        function handleChatKey(e) {
+            if (e.key === 'Enter') sendChatMessage();
+        }
+
+        async function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            const msgArea = document.getElementById('chat-messages');
+            const text = input.value.trim();
+
+            if (!text) return;
+
+            msgArea.innerHTML += `
+                <div class="flex items-end justify-end gap-2">
+                    <div class="bg-slate-900 text-white p-3 rounded-lg rounded-tr-none shadow-sm text-sm max-w-[80%]">
+                        ${text}
+                    </div>
+                </div>
+            `;
+
+            input.value = '';
+            msgArea.scrollTop = msgArea.scrollHeight;
+
+            const loadingId = 'loading-' + Date.now();
+            msgArea.innerHTML += `
+                <div id="${loadingId}" class="flex items-start gap-2">
+                    <div class="w-8 h-8 rounded-full bg-slate-900 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-robot"></i></div>
+                    <div class="bg-white p-3 rounded-lg rounded-tl-none shadow-sm text-sm border border-slate-200 text-slate-400 loading-dots">
+                        Thinking
+                    </div>
+                </div>
+            `;
+            msgArea.scrollTop = msgArea.scrollHeight;
+
+            const prompt = `You are a helpful virtual counselor for 'Future Scholars Academy' (FSA).
+            Answer the following query from a student/parent concisely and professionally: "${text}".
+            If asked about fees, say 'Please contact admissions for the latest fee structure.'
+            If asked about location, say 'We are located at 123 Knowledge Park'.`;
+
+            const result = await callGeminiAPI(prompt);
+            document.getElementById(loadingId).remove();
+
+            msgArea.innerHTML += `
+                <div class="flex items-start gap-2">
+                    <div class="w-8 h-8 rounded-full bg-slate-900 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-robot"></i></div>
+                    <div class="bg-white p-3 rounded-lg rounded-tl-none shadow-sm text-sm border border-slate-200">
+                        ${result}
+                    </div>
+                </div>
+            `;
+            msgArea.scrollTop = msgArea.scrollHeight;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const homeBtn = document.querySelector('.nav-btn[data-target="home"]');
+            if (homeBtn) homeBtn.classList.add('text-brand-blue', 'font-bold');
+        });
+
+    </script>
+</body>
+</html>
